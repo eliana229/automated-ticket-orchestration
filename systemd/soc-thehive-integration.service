@@ -1,0 +1,16 @@
+[Unit]
+Description=SOC TheHive integration - creates TheHive cases from incidents
+After=network.target docker.service soc-processor.service
+Requires=docker.service
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/home/soc/soc-automation/processor
+ExecStart=/home/soc/soc-automation/processor/venv/bin/python3 /home/soc/soc-automation/processor/thehive_integration.py
+Restart=always
+RestartSec=5
+User=soc
+
+[Install]
+WantedBy=multi-user.target

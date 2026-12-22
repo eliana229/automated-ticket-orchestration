@@ -1,0 +1,102 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: soc-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  api:
+    build: ./app
+    container_name: soc-api
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  cassandra:
+    image: cassandra:4.1
+    container_name: thehive-cassandra
+    environment:
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=256M
+      - CASSANDRA_CLUSTER_NAME=thp
+    ports:
+      - "9042:9042"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.23
+    container_name: thehive-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    restart: unless-stopped
+
+  thehive:
+    image: strangebee/thehive:5.2
+    container_name: thehive
+    depends_on:
+      - cassandra
+      - elasticsearch
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./thehive/application.conf:/etc/thehive/application.conf
+      - thehive_data:/opt/thp/thehive/files
+    restart: unless-stopped
+
+  cortex:
+    image: thehiveproject/cortex:3
+    container_name: cortex
+    depends_on:
+      - elasticsearch
+    ports:
+      - "9001:9001"
+    environment:
+      - "JVM_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - ./cortex/application.conf:/etc/cortex/application.conf
+      - cortex_data:/opt/cortex/data
+      - ./cortex-analyzers/analyzers:/opt/cortex/analyzers
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: soc-postgres
+    environment:
+      - POSTGRES_USER=soc
+      - POSTGRES_PASSWORD=${SOC_DB_PASSWORD}
+      - POSTGRES_DB=soc_automation
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: soc-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    restart: unless-stopped
+
+volumes:
+  cassandra_data:
+  elasticsearch_data:
+  thehive_data:
+  cortex_data:
+  postgres_data:
+  grafana_data:

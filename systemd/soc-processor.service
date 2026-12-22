@@ -1,0 +1,16 @@
+[Unit]
+Description=SOC processor - Wazuh alert aggregation to Redis/PostgreSQL
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/home/soc/soc-automation/processor
+ExecStart=/home/soc/soc-automation/processor/venv/bin/python3 /home/soc/soc-automation/processor/processor.py
+Restart=always
+RestartSec=5
+User=soc
+
+[Install]
+WantedBy=multi-user.target

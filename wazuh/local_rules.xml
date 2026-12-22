@@ -1,0 +1,59 @@
+<!-- Local rules -->
+<!-- Modify it at your will. -->
+<!-- Copyright (C) 2015, Wazuh Inc. -->
+
+<!-- Example -->
+<group name="local,syslog,sshd,">
+
+  <!--
+  Dec 10 01:02:02 host sshd[1234]: Failed none for root from 1.1.1.1 port 1066 ssh2
+  -->
+
+  <rule id="100001" level="5">
+    <if_sid>5716</if_sid>
+    <srcip>1.1.1.1</srcip>
+    <description>sshd: authentication failed from IP 1.1.1.1.</description>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+</group>
+
+<group name="local,portscan,">
+
+  <rule id="100100" level="3">
+    <decoded_as>portscan-monitor</decoded_as>
+    <description>Port scan detected (Snort sfportscan) from $(srcip) to $(dstip)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,portscan,</group>
+  </rule>
+
+</group>
+
+<group name="local,unauthorized_access,">
+
+  <rule id="100101" level="10">
+    <if_sid>92653</if_sid>
+    <field name="win.eventdata.ipAddress">192.168.56.40</field>
+    <description>Unauthorized access: RDP login to Windows10 from untrusted source IP</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>unauthorized_access,</group>
+  </rule>
+
+</group>
+
+<group name="local,ransomware,">
+
+  <rule id="100200" level="15" frequency="10" timeframe="15">
+    <if_matched_group>syscheck</if_matched_group>
+    <description>Possible ransomware activity: mass file modification/deletion/creation detected in a short time window</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+    <group>ransomware,syscheck,</group>
+  </rule>
+
+</group>

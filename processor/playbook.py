@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
+
 import redis
 import json
 import subprocess
@@ -14,7 +17,7 @@ BLOCK_DURATION = 600  # seconds (10 minutes)
 RESPONSE_CATEGORIES = {"brute_force", "unauthorized_access"}
 RESPONSE_RISKS = {"HIGH", "CRITICAL"}
 
-WIN10_HOST = "192.168.56.30"
+WIN10_HOST = os.getenv("WIN10_HOST", "192.168.56.30")
 WIN10_USER = "testuser"
 WIN10_PASSWORD = os.getenv("WIN10_PASSWORD")
 ISOLATE_MINUTES = 10

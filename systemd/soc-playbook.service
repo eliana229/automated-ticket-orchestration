@@ -1,0 +1,14 @@
+[Unit]
+Description=SOC Automated Response Playbook
+After=network.target redis.service
+
+[Service]
+Type=simple
+User=soc
+WorkingDirectory=/home/soc/soc-automation/processor
+ExecStart=/home/soc/soc-automation/processor/venv/bin/python3 /home/soc/soc-automation/processor/playbook.py
+Restart=always
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
