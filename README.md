@@ -49,10 +49,10 @@ Wazuh · FastAPI · Redis · Python · PostgreSQL · Grafana · TheHive 5 · Cor
 
 Good starting points in `docs/`:
 
-- `The idea in short.docx`: one-page summary
+- `The_Idea_In_Short.docx`: one-page summary
 - `SOC_FYP_Chapters_1-4.docx`: report chapters
 - `Project_Full_Story.pdf`: the full story of the build
-- `FYP Final Comprehensive Test Report (5 Scenarios) - التقرير الشامل النهائي.pdf`: final test results
+- `FYP_Final_Comprehensive_Test_Report_5_Scenarios.pdf`: final test results
 
 ## Security note
 
