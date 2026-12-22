@@ -147,6 +147,9 @@ On the **Wazuh manager** VM, from a copy of this repository:
 # Custom detection rules
 sudo cp wazuh/local_rules.xml /var/ossec/etc/rules/local_rules.xml
 
+# Custom decoder for the port-scan watcher (rule 100100 depends on it)
+sudo cp wazuh/decoders/local_decoder.xml /var/ossec/etc/decoders/local_decoder.xml
+
 # Custom integration: install it twice, with and without the .py extension
 sudo cp wazuh/integrations/custom-fastapi-webhook.py /var/ossec/integrations/custom-fastapi-webhook.py
 sudo cp wazuh/integrations/custom-fastapi-webhook.py /var/ossec/integrations/custom-fastapi-webhook
@@ -177,7 +180,7 @@ The integration logs every delivery to `/tmp/custom-fastapi-debug.log` on the Wa
 
 ### 8. Optional: port-scan detection
 
-The port-scan scenario also needs Snort (with `sfportscan`) on the SOC server, and `portscan-watcher/watcher.py` running to forward its log to syslog for Wazuh. Rule `100100` in `local_rules.xml` expects a matching `portscan-monitor` decoder on the Wazuh manager. See `docs/File3_Snort_PortScan.docx`.
+The port-scan scenario also needs Snort (with `sfportscan`) on the SOC server, and `portscan-watcher/watcher.py` running to forward its log to syslog for Wazuh. On the Wazuh side, the `portscan-monitor` decoder from step 7 parses these messages and rule `100100` raises the alert. See `docs/File3_Snort_PortScan.docx`.
 
 ## Repository contents
 
@@ -186,7 +189,7 @@ The port-scan scenario also needs Snort (with `sfportscan`) on the SOC server, a
 | `app/` | FastAPI webhook that receives Wazuh alerts and queues them in Redis |
 | `processor/` | `processor.py`, `thehive_integration.py` and `playbook.py` |
 | `db/schema.sql` | PostgreSQL tables |
-| `wazuh/` | Custom rules and the custom integration script for the Wazuh manager |
+| `wazuh/` | Custom rules, decoder and integration script for the Wazuh manager |
 | `systemd/` | Service units for the three processors |
 | `portscan-watcher/` | Forwards Snort port-scan alerts to syslog for Wazuh |
 | `docker-compose.yml` | Redis, FastAPI, PostgreSQL, TheHive, Cortex and Grafana |

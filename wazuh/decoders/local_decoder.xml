@@ -1,0 +1,9 @@
+<decoder name="portscan-monitor">
+  <program_name>^portscan-monitor</program_name>
+</decoder>
+
+<decoder name="portscan-monitor-fields">
+  <parent>portscan-monitor</parent>
+  <regex>srcip=(\S+) dstip=(\S+) connections=(\d+) port_count=(\d+)</regex>
+  <order>srcip, dstip, connections, port_count</order>
+</decoder>
