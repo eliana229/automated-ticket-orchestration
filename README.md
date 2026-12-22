@@ -78,16 +78,19 @@ nano .env
 | `THEHIVE_API_KEY` | API key of a TheHive *service* user (create it in TheHive after step 3) |
 | `THEHIVE_URL` | TheHive address, for example `http://localhost:9000` |
 | `GRAFANA_ADMIN_PASSWORD` | Password for Grafana's `admin` account (choose one) |
+| `THEHIVE_SECRET_KEY` | Secret key TheHive uses to sign sessions: a long random string, for example from `openssl rand -hex 32` |
+| `CORTEX_SECRET_KEY` | Secret key Cortex uses to sign sessions: another long random string, different from TheHive's |
+| `CORTEX_API_KEY` | API key of a Cortex user, which TheHive uses to call Cortex (create it in Cortex after step 3, then restart TheHive) |
 
 `.env` is in `.gitignore`. Never commit it.
 
 ### 3. Start the services
 
-`docker-compose.yml` mounts three configuration paths that are **not included in this repository**. Create them before starting the stack:
+TheHive and Cortex are configured by `thehive/application.conf` and `cortex/application.conf`. Their secrets come from `.env` (see step 2), so the files themselves contain no keys.
 
-- `thehive/application.conf`: TheHive 5 configuration (Cassandra and Elasticsearch connection, Cortex connector)
-- `cortex/application.conf`: Cortex configuration
-- `cortex-analyzers/analyzers/`: the Cortex analyzers (from the [Cortex-Analyzers](https://github.com/TheHive-Project/Cortex-Analyzers) project)
+One mounted path is **not included in this repository**. Create it before starting the stack:
+
+- `cortex-analyzers/analyzers/`: the Cortex analyzers, from the [Cortex-Analyzers](https://github.com/TheHive-Project/Cortex-Analyzers) project
 
 Then start everything:
 
