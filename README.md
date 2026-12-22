@@ -195,7 +195,7 @@ The port-scan scenario also needs Snort (with `sfportscan`) on the SOC server, a
 | `docker-compose.yml` | Redis, FastAPI, PostgreSQL, TheHive, Cortex and Grafana |
 | `requirements.txt` | Python dependencies for `processor/` |
 | `.env.example` | Template for the secrets and settings in `.env` |
-| `index.html` | Bilingual (Arabic / English) project landing page, served with GitHub Pages |
+| `index.html`, `index-ar.html`, `assets/` | Project landing page in English (default on GitHub Pages) and Arabic, with a shared stylesheet |
 | `docs/` | Project report chapters, phase-by-phase build logs, test reports, and screenshot archives (Arabic + English) |
 
 Good starting points in `docs/`:

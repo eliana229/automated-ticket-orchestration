@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Automated Ticket Orchestration · قصة المشروع كاملة</title>
+<meta name="description" content="مختبر أتمتة SOC: تنبيهات Wazuh تتحوّل تلقائياً لتذاكر TheHive مع تحليل استخباراتي من Cortex.">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="ar" href="index-ar.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body dir="rtl">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">🛡️</span><span class="brand-text" dir="ltr">Ticket Orchestration</span></a>
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="https://github.com/eliana229/automated-ticket-orchestration">GitHub</a>
+      <a class="btn btn-lang" href="index.html" hreflang="en" lang="en" dir="ltr"><span class="globe" aria-hidden="true">🌐</span>English</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="container">
+    <p class="eyebrow"><span aria-hidden="true">🎓</span>مشروع تخرج · مختبر أتمتة SOC</p>
+    <h1><span class="grad" dir="ltr">Automated Ticket Orchestration</span></h1>
+    <p class="tagline">قصة المشروع كاملة</p>
+    <p class="lead">من أول سطر بالشبكة لحد آخر حادثة اتفتحت تلقائياً: كل مرحلة، كل قرار، وليش صار.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://github.com/eliana229/automated-ticket-orchestration/tree/main/docs"><span aria-hidden="true">📄</span>التوثيق الكامل والتقارير</a>
+      <a class="btn btn-outline" href="#status"><span aria-hidden="true">📈</span>حالة المشروع</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>آلات افتراضية على شبكة معزولة</span></div>
+      <div class="stat"><b>5</b><span>سيناريوهات هجوم مختبرة</span></div>
+      <div class="stat"><b>12</b><span>مرحلة بناء</span></div>
+      <div class="stat"><b>0</b><span>خطوات يدوية من الهجوم للتذكرة</span></div>
+    </div>
+  </div>
+</section>
+
+<nav class="secnav" aria-label="الأقسام">
+  <div class="container">
+    <ul>
+      <li><a href="#overview">🧭 نظرة عامة</a></li>
+      <li><a href="#network">🌐 الشبكة</a></li>
+      <li><a href="#wazuh">🛡️ Wazuh</a></li>
+      <li><a href="#docker">🐳 Docker</a></li>
+      <li><a href="#fastapi">🔌 FastAPI/Redis</a></li>
+      <li><a href="#processor">🧠 processor.py</a></li>
+      <li><a href="#thehive">🎫 TheHive</a></li>
+      <li><a href="#cortex">🔎 Cortex</a></li>
+      <li><a href="#postgres">🗄️ PostgreSQL</a></li>
+      <li><a href="#grafana">📊 Grafana</a></li>
+      <li><a href="#portscan">📡 فحص المنافذ</a></li>
+      <li><a href="#systemd">♻️ systemd</a></li>
+      <li><a href="#status">📈 الحالة</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main" class="container">
+
+  <section class="section" id="overview">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🧭</div>
+      <div><p class="section-kicker">00</p><h2>الفكرة والخط الكامل</h2></div>
+    </div>
+    <p class="intro">بدل ما يقعد محلل أمني يراقب تنبيهات Wazuh ويفتح تذاكر يدوياً، بنينا نظام آلي بالكامل: من لحظة وقوع الهجوم، لحد ما تتفتح تذكرة (Case) جاهزة بكل التفاصيل + تحليل استخباراتي، بدون أي تدخل بشري.</p>
+    <ol class="flow">
+      <li><span class="step-ic" aria-hidden="true">💀</span><b>Kali</b><span>المهاجم يشن هجوم حقيقي</span></li>
+      <li><span class="step-ic" aria-hidden="true">🛰️</span><b>Wazuh Agent</b><span>يجمع الأحداث على الجهاز المستهدف</span></li>
+      <li><span class="step-ic" aria-hidden="true">🛡️</span><b>Wazuh Manager</b><span>الـ Decoder والـ Rule بيطلّعوا تنبيه</span></li>
+      <li><span class="step-ic" aria-hidden="true">🧩</span><b>Custom Integration</b><span>سكربت مخصص يحوّل التنبيه</span></li>
+      <li><span class="step-ic" aria-hidden="true">🔌</span><b>FastAPI Webhook</b><span>يستقبل التنبيه بصيغة JSON</span></li>
+      <li><span class="step-ic" aria-hidden="true">📥</span><b><bdi>Redis "wazuh_alerts"</bdi></b><span>طابور سريع بين المكوّنات</span></li>
+      <li><span class="step-ic" aria-hidden="true">🧠</span><b>processor.py</b><span>تصنيف + تجميع + فلترة</span></li>
+      <li><span class="step-ic" aria-hidden="true">🔀</span><b>فرعين</b><span>التخزين والتذاكر، تحت</span></li>
+    </ol>
+    <div class="grid grid-2 branches">
+      <div class="card"><h3><span class="ic" aria-hidden="true">🗄️</span>فرع التخزين</h3><span class="branch-path">PostgreSQL → Grafana dashboard</span></div>
+      <div class="card"><h3><span class="ic" aria-hidden="true">🎫</span>فرع التذاكر</h3><span class="branch-path">Redis "soc_incidents" → thehive_integration.py → TheHive Case → Cortex + AbuseIPDB</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="network">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🌐</div>
+      <div><p class="section-kicker">01</p><h2>البيئة والشبكة <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">جهاز MSI Cyborg 15 (16GB RAM) يشغّل 4 آلات افتراضية (VMware) على شبكة معزولة تماماً عن الإنترنت، بحيث أي هجوم تجريبي ما يأثر على أي شبكة حقيقية.</p>
+    <div class="grid grid-4">
+      <div class="card vm"><div class="vm-top"><span class="vm-icon" aria-hidden="true">🛡️</span><span class="ram" dir="ltr">6 GB</span></div><span class="vm-name">wazuh</span><span class="ip">192.168.56.10</span><span class="role">مدير Wazuh + لوحة التحكم</span></div>
+      <div class="card vm"><div class="vm-top"><span class="vm-icon" aria-hidden="true">🐳</span><span class="ram" dir="ltr">8 GB</span></div><span class="vm-name">soc server</span><span class="ip">192.168.56.20</span><span class="role">حاويات Docker</span></div>
+      <div class="card vm"><div class="vm-top"><span class="vm-icon" aria-hidden="true">💻</span></div><span class="vm-name">Windows10</span><span class="ip">192.168.56.30</span><span class="role">جهاز طرفي محمي بـ Wazuh Agent</span></div>
+      <div class="card vm"><div class="vm-top"><span class="vm-icon" aria-hidden="true">💀</span></div><span class="vm-name">Kali</span><span class="ip">192.168.56.40</span><span class="role">المهاجم</span></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card why"><h3><span class="ic" aria-hidden="true">💡</span>ليش هيك؟</h3><p>مختبر فيه هجمات حقيقية لازم يكون معزول (Host-only VMnet2)، حتى ما يصير ضرر غير مقصود لشبكة المنزل أو الجامعة.</p></div>
+      <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>بيئة آمنة 100% نقدر نجرب فيها هجمات حقيقية بدون أي خطر، وبموارد قليلة تناسب جهاز طالب عادي.</p></div>
+    </div>
+    <div class="lesson"><span class="ic" aria-hidden="true">🛠️</span><p><b>درس تقني:</b> تحديث Windows كسر شبكة NAT الافتراضية، وانحلّت بإعادة تشغيل خدمة NAT عبر <code>vnetlib64.exe</code> بدل إعادة تثبيت VMware بالكامل.</p></div>
+  </section>
+
+  <section class="section" id="wazuh">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🛡️</div>
+      <div><p class="section-kicker">02</p><h2>Wazuh: محرك الكشف <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">منصة SIEM مفتوحة المصدر تجمع أحداث الأمان من كل الأجهزة (Agents) وتطبّق قواعد كشف (Rules) تطلّع تنبيهات مصنّفة بالخطورة ومربوطة بإطار MITRE ATT&amp;CK.</p>
+    <div class="grid grid-2">
+      <div class="card what"><h3><span class="ic" aria-hidden="true">🔧</span>شو سوينا</h3><ul><li>تثبيت Wazuh 4.14 (All-in-One) على VM مستقل</li><li>تسجيل Agents على Windows10 و soc server</li><li>أول اختبار: هجوم hydra (SSH brute force) من Kali</li></ul></div>
+      <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>أثبتنا إن سلسلة <span dir="ltr">Kali → Agent → Manager → Rule → Alert</span> شغالة بالكامل قبل ما نبني أي شي فوقها.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="docker">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🐳</div>
+      <div><p class="section-kicker">03</p><h2>Docker: حاويات الخدمات <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">كل باقي مكوّنات المشروع (FastAPI, Redis, PostgreSQL, TheHive, Cortex, Grafana, Snort) تشتغل داخل حاويات Docker منظّمة بملف واحد <code>docker-compose.yml</code>.</p>
+    <div class="grid grid-2">
+      <div class="card why"><h3><span class="ic" aria-hidden="true">💡</span>ليش هيك؟</h3><p>كل خدمة معزولة: لو وقعت وحدة ما بتأثر على الباقي، وسهل نوقف/نشغّل/نحدّث أي خدمة لحالها.</p></div>
+      <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>ما بنحتاج نثبت عشرات البرامج مباشرة على نظام التشغيل، كل شي منظم ومعزول وقابل للتكرار.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="fastapi">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🔌</div>
+      <div><p class="section-kicker">04</p><h2>FastAPI + Redis: نظام الاستقبال <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">Wazuh لحاله بس يعرض تنبيهات بداشبورده، فكنا محتاجين "جسر" يوصّلها لأي نظام خارجي نقدر نعالجها فيه آلياً.</p>
+    <div class="grid grid-2">
+      <div class="card what"><h3><span class="ic" aria-hidden="true">🔧</span>شو سوينا</h3><ul><li>endpoint <code>/webhook/wazuh</code> بـ FastAPI يستقبل JSON ويدفعه لـ Redis</li><li>سكربت Python مخصص (custom integration) بمسار Wazuh integrations</li><li>Redis كـ "طابور" (Queue) مؤقت وسريع بين المكوّنات</li></ul></div>
+      <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>أي alert حقيقي من Wazuh صار يوصل تلقائياً لنظامنا بدون أي خطوة يدوية.</p></div>
+    </div>
+    <div class="lesson"><span class="ic" aria-hidden="true">🔍</span><p><b>درس تقني مهم:</b> Wazuh بيرسل رابط الـ webhook فقط عبر وسم <code>&lt;api_key&gt;</code> للسكربتات المخصصة، مش عبر <code>&lt;hook_url&gt;</code> كما هو متوقع من التوثيق. اكتشفناها بعد تحقيق طويل برفع مستوى الـ debug.</p></div>
+  </section>
+
+  <section class="section" id="processor">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🧠</div>
+      <div><p class="section-kicker">05</p><h2>processor.py: عقل النظام <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">هجوم واحد بيولّد عشرات التنبيهات الخام. لو فتحنا تذكرة لكل وحدة لحالها، رح يصير عنا مئات التذاكر المكررة. processor.py حل هاي المشكلة.</p>
+    <div class="grid grid-2">
+      <div class="card what"><h3><span class="ic" aria-hidden="true">⚙️</span>وظائفه الأربع</h3><ul><li><b>استهلاك:</b> يسحب تنبيهات من Redis</li><li><b>تجميع:</b> يجمّع تنبيهات نفس الـ IP ضمن 60 ثانية كحادثة واحدة</li><li><b>تصنيف:</b> HIGH / MEDIUM / LOW حسب أعلى rule level</li><li><b>فلترة:</b> يتجاهل ضجيج النظام والـ IPs الموثوقة</li></ul></div>
+      <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>بدل عشرات التنبيهات المبعثرة، نحصل على حادثة واحدة ذكية وواضحة، وهاد جوهر كلمة "Orchestration" بعنوان المشروع.</p></div>
+    </div>
+<pre class="code">{ <span class="k">"incident_id"</span>: "...", <span class="k">"srcip"</span>: "192.168.56.40", <span class="k">"alert_count"</span>: 17,
+  <span class="k">"risk"</span>: "HIGH", <span class="k">"rule_ids"</span>: ["5710","5712"], <span class="k">"duration_seconds"</span>: 12 }</pre>
+  </section>
+
+  <section class="section" id="thehive">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🎫</div>
+      <div><p class="section-kicker">06</p><h2>TheHive: نظام التذاكر <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">منصة إدارة حوادث أمنية حقيقية (Case Management) تُستخدم من فرق SOC فعلياً، مبنية فوق Cassandra و Elasticsearch.</p>
+    <div class="grid grid-2">
+      <div class="card why"><h3><span class="ic" aria-hidden="true">💡</span>ليش؟</h3><p>بدون أتمتة، المحلل لازم يفتح كل Case يدوياً. <code>thehive_integration.py</code> يستمع لـ Redis "soc_incidents" ويبني Case تلقائياً (عنوان، وصف، severity، tags).</p></div>
+      <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>خلال ثوانٍ من انتهاء الهجوم، فيه تذكرة جاهزة بكل التفاصيل، بدون ما المحلل يرفع إصبعه.</p></div>
+    </div>
+    <div class="chips" dir="ltr" aria-label="ربط مستوى الخطورة بـ severity في TheHive">
+      <span class="chip high">HIGH → <span class="sev">severity 3</span></span>
+      <span class="chip med">MEDIUM → <span class="sev">severity 2</span></span>
+      <span class="chip low">LOW → <span class="sev">severity 1</span></span>
+    </div>
+  </section>
+
+  <section class="section" id="cortex">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🔎</div>
+      <div><p class="section-kicker">07</p><h2>Cortex + AbuseIPDB: التحليل الاستخباراتي <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">معرفة إنه "في IP هاجمنا" مش كافي. السؤال المهم: هل هاد الـ IP معروف عالمياً كمصدر هجمات؟ هون دور الـ Threat Intelligence.</p>
+    <div class="grid grid-2">
+      <div class="card what"><h3><span class="ic" aria-hidden="true">🔧</span>شو سوينا</h3><p>ربطنا Cortex بمحلل AbuseIPDB (مجاني وخفيف) بدل MISP الأثقل، وأضفنا <code>add_observable()</code> و <code>run_analyzer()</code> لتشغيله تلقائياً فور فتح أي Case.</p></div>
+      <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>المحلل يفتح الـ Case يلاقي الـ IP وتقرير سمعته جاهزين: صفر خطوات يدوية.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="postgres">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">🗄️</div>
+      <div><p class="section-kicker">08</p><h2>PostgreSQL: الحفظ الدائم <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">Redis سريع لكنه مؤقت بطبيعته، ما يصلح لسجل تاريخي دائم. PostgreSQL أضاف طبقة تخزين حقيقية لكل حادثة.</p>
+    <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>أساس التقارير والاستعلامات التاريخية، وهو المصدر اللي بتعتمد عليه لوحة Grafana.</p></div>
+  </section>
+
+  <section class="section" id="grafana">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">📊</div>
+      <div><p class="section-kicker">09</p><h2>Grafana: لوحة المؤشرات <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">لوحة "SOC Incidents Dashboard" تعرض البيانات بشكل مرئي (جدول حوادث + مخطط دائري لمستوى الخطورة) بدل جداول نصية فقط.</p>
+    <div class="lesson"><span class="ic" aria-hidden="true">🛠️</span><p><b>نقطة فنية:</b> مصدر البيانات بـ Grafana اتربط بـ <code>postgres:5432</code> (اسم الخدمة داخل docker-compose) مش <code>localhost:5432</code>، لأن كل حاوية Docker عندها شبكة داخلية خاصة فيها.</p></div>
+  </section>
+
+  <section class="section" id="portscan">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">📡</div>
+      <div><p class="section-kicker">10</p><h2>فحص المنافذ (Port Scanning) عبر Snort <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">أصعب سيناريو بالمشروع. Wazuh عنده decoders جاهزة لأحداث kernel/firewall كانت تتصادم مع أي قاعدة كشف مخصصة لفحص المنافذ.</p>
+    <div class="grid grid-2">
+      <div class="card what"><h3><span class="ic" aria-hidden="true">💡</span>الحل الابتكاري</h3><ul><li>Snort (<code>sfportscan</code>) يكتب أحداث فحص المنافذ بملف منفصل</li><li><code>watcher.py</code> يراقب الملف ويحوّله لـ syslog باسم برنامج جديد كلياً "portscan-monitor"</li><li>اسم جديد = صفر تصادم مع decoders Wazuh القديمة</li></ul></div>
+      <div class="card benefit"><h3><span class="ic" aria-hidden="true">✅</span>الفايدة</h3><p>السلسلة الكاملة <span dir="ltr">Kali → Snort → watcher.py → Wazuh → … → TheHive → Cortex</span> اشتغلت 100%.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="systemd">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">♻️</div>
+      <div><p class="section-kicker">11</p><h2>الاستمرارية: systemd <span class="badge done">✓ مكتمل</span></h2></div>
+    </div>
+    <p class="intro">كل السكربتات تحوّلت من تيرمنالات يدوية مفتوحة لخدمات systemd دائمة، تشتغل تلقائياً عند الإقلاع وتعيد تشغيل نفسها لو وقعت.</p>
+    <div class="lesson"><span class="ic" aria-hidden="true">🛠️</span><p><b>درس تقني:</b> مخرجات Python ما كانت تظهر بالـ logs بسبب الـ buffering تحت systemd، وانحلّت بإضافة <code>Environment=PYTHONUNBUFFERED=1</code>.</p></div>
+  </section>
+
+  <section class="section" id="status">
+    <div class="section-head">
+      <div class="section-icon" aria-hidden="true">📈</div>
+      <div><p class="section-kicker">12</p><h2>الحالة الحالية وخارطة الطريق</h2></div>
+    </div>
+
+    <div class="card progress-card">
+      <div class="ring" style="--p:91" role="img" aria-label="10 من 11 بند مكتمل"><div class="ring-inner"><div><b dir="ltr">10/11</b><br><span>مكتمل</span></div></div></div>
+      <div>
+        <h3>قربنا نخلص: باقي بس التقرير النهائي</h3>
+        <p>البنية التحتية وخط الأنابيب الكامل وسيناريوهات الهجوم الخمسة كلها مكتملة.</p>
+        <div class="bar" aria-hidden="true"><i style="width:91%"></i></div>
+      </div>
+    </div>
+
+    <h3 class="group-title">🏗️ البنية التحتية وخط الأنابيب <span class="count" dir="ltr">5 / 5</span></h3>
+    <div class="grid grid-2">
+      <div class="item"><span class="ic" aria-hidden="true">🌐</span><span class="txt">البنية التحتية الكاملة<small>الشبكة وWazuh وDocker</small></span><span class="badge done">✓ مكتمل</span></div>
+      <div class="item"><span class="ic" aria-hidden="true">🔀</span><span class="txt">خط الأنابيب الكامل<small dir="ltr">FastAPI → Redis → processor.py → PostgreSQL/TheHive → Cortex</small></span><span class="badge done">✓ مكتمل</span></div>
+      <div class="item"><span class="ic" aria-hidden="true">📊</span><span class="txt">لوحة Grafana</span><span class="badge done">✓ مكتمل</span></div>
+      <div class="item"><span class="ic" aria-hidden="true">♻️</span><span class="txt">خدمات systemd دائمة</span><span class="badge done">✓ مكتمل</span></div>
+      <div class="item"><span class="ic" aria-hidden="true">🤖</span><span class="txt">Playbook<small>استجابة آلية آمنة</small></span><span class="badge done">✓ مكتمل</span></div>
+    </div>
+
+    <h3 class="group-title">⚔️ سيناريوهات الهجوم <span class="count" dir="ltr">5 / 5</span></h3>
+    <div class="grid grid-2">
+      <div class="item"><span class="ic" aria-hidden="true">🔑</span><span class="txt">سيناريو Brute Force<small>SSH</small></span><span class="badge done">✓ مكتمل</span></div>
+      <div class="item"><span class="ic" aria-hidden="true">📡</span><span class="txt">سيناريو Port Scanning<small>Snort</small></span><span class="badge done">✓ مكتمل</span></div>
+      <div class="item"><span class="ic" aria-hidden="true">🚪</span><span class="txt">سيناريو Unauthorized Access</span><span class="badge done">✓ مكتمل</span></div>
+      <div class="item"><span class="ic" aria-hidden="true">🔐</span><span class="txt">سيناريو Ransomware</span><span class="badge done">✓ مكتمل</span></div>
+      <div class="item"><span class="ic" aria-hidden="true">📁</span><span class="txt">سيناريو File Integrity Monitoring<small>FIM</small></span><span class="badge done">✓ مكتمل</span></div>
+    </div>
+
+    <h3 class="group-title">📝 المخرجات النهائية <span class="count" dir="ltr">0 / 1</span></h3>
+    <div class="grid grid-2">
+      <div class="item todo"><span class="ic" aria-hidden="true">📘</span><span class="txt">التقرير النهائي</span><span class="badge todo">⏳ باقي</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span><span dir="ltr">Automated Ticket Orchestration</span> · مشروع تخرج</span>
+    <a href="https://github.com/eliana229/automated-ticket-orchestration">الكود والتوثيق على GitHub ←</a>
+  </div>
+</footer>
+</body>
+</html>
